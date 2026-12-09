@@ -922,4 +922,3 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-});
