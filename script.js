@@ -869,15 +869,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
   }
-});// ===== PDF GENERATION (Vector Print-to-PDF) =====
-  const btnDownloadPdf = document.getElementById('btnDownloadPdf');
-  if (btnDownloadPdf) {
-    btnDownloadPdf.addEventListener('click', () => {
-      window.print();
-    });
-  }
-
-  // ===== PPTX GENERATION (Dynamic MahaJal-AI Slides) =====
+});// ===== PPTX GENERATION (Dynamic MahaJal-AI Slides) =====
   const btnDownloadPpt = document.getElementById('btnDownloadPpt');
   if (btnDownloadPpt) {
     btnDownloadPpt.addEventListener('click', async () => {
