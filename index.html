@@ -77,21 +77,15 @@
       body.mobile-slideshow-active .progress-bar {
         display: none !important;
       }
-      body.mobile-slideshow-active .slide {
-        padding: 16px 40px;
+      body.mobile-slideshow-active .slides-wrapper {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
       }
-      @media (orientation: portrait) {
-        body.mobile-slideshow-active .slides-wrapper {
-          transform: rotate(90deg);
-          transform-origin: center center;
-          width: 100vh;
-          height: 100vw;
-          position: fixed;
-          top: 50%;
-          left: 50%;
-          margin-top: -50vw;
-          margin-left: -50vh;
-        }
+      body.mobile-slideshow-active .slide {
+        padding: 16px 24px;
       }
     }
     .slide:nth-child(even) {
