@@ -869,4 +869,66 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
   }
+});// ===== PDF GENERATION (Vector Print-to-PDF) =====
+  const btnDownloadPdf = document.getElementById('btnDownloadPdf');
+  if (btnDownloadPdf) {
+    btnDownloadPdf.addEventListener('click', () => {
+      window.print();
+    });
+  }
+
+  // ===== PPTX GENERATION (Dynamic MahaJal-AI Slides) =====
+  const btnDownloadPpt = document.getElementById('btnDownloadPpt');
+  if (btnDownloadPpt) {
+    btnDownloadPpt.addEventListener('click', async () => {
+      if (typeof PptxGenJS === 'undefined') {
+        alert('PPTX library is still loading. Please try again in a moment.');
+        return;
+      }
+      const origHtml = btnDownloadPpt.innerHTML;
+      btnDownloadPpt.innerHTML = '<span>Generating PPT...</span>';
+      btnDownloadPpt.disabled = true;
+      try {
+        const pptx = new PptxGenJS();
+        pptx.layout = 'LAYOUT_16x9';
+        pptx.title = 'MahaJal-AI Presentation';
+        pptx.author = 'Team Failed Engineers (Group 6)';
+
+        document.querySelectorAll('.slide').forEach((slideEl, idx) => {
+          const s = pptx.addSlide();
+          s.background = { color: 'FFFDF7' };
+          s.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.08, fill: { color: 'B91C1C' } });
+
+          const titleEl = slideEl.querySelector('h1, h2');
+          const titleText = titleEl ? titleEl.innerText.trim() : 'MahaJal-AI';
+          s.addText(titleText, {
+            x: 0.5, y: 0.3, w: 9, h: 0.7,
+            fontSize: idx === 0 ? 24 : 20, bold: true, color: '7F1D1D', fontFace: 'Arial'
+          });
+
+          const items = [];
+          slideEl.querySelectorAll('h3, p, li').forEach(el => {
+            const t = el.innerText.trim();
+            if (t && t !== titleText) items.push(t);
+          });
+          if (items.length > 0) {
+            s.addText(items.slice(0, 12).map(t => ({ text: '• ' + t + '\n', options: { fontSize: 12, color: '2B0909' } })), {
+              x: 0.5, y: 1.15, w: 9, h: 4.1, valign: 'top', fontFace: 'Arial'
+            });
+          }
+          s.addText('MahaJal-AI • Group 6 (Failed Engineers) | Slide ' + (idx + 1), {
+            x: 0.5, y: 5.3, w: 9, h: 0.25, fontSize: 9, color: '7F4444', align: 'right'
+          });
+        });
+
+        await pptx.writeFile({ fileName: 'MahaJal-AI_Presentation.pptx' });
+      } catch (err) {
+        console.error('PPT error:', err);
+        alert('Error generating PPT: ' + err.message);
+      } finally {
+        btnDownloadPpt.innerHTML = origHtml;
+        btnDownloadPpt.disabled = false;
+      }
+    });
+  }
 });

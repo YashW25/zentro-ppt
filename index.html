@@ -40,6 +40,19 @@
     :fullscreen .slide-inner {
       max-width: 1360px;
     }
+    @media print {
+      @page { size: landscape; margin: 0; }
+      .nav-bar, .slide-btn, .progress-bar, #bgCanvas { display: none !important; }
+      .slides-wrapper { position: static !important; height: auto !important; overflow: visible !important; }
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        min-height: 100vh;
+      }
+    }
     @media (max-width: 768px) {
       body:not(.mobile-slideshow-active) .slides-wrapper,
       body:not(.mobile-slideshow-active) .slide-btn,
