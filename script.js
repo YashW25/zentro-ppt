@@ -424,7 +424,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (btn) btn.querySelector('span').textContent = 'Saving PDF...';
-      pdf.save('FinPilot_AI_Submission_Deck.pdf');
+      pdf.save('MahaJal-AI_Submission_Deck.pdf');
 
     } catch (err) {
       console.error('PDF export error:', err);
