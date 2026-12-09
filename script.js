@@ -869,12 +869,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
   }
-});// ===== PPTX GENERATION (Dynamic MahaJal-AI Slides) =====
+});// ===== PPTX GENERATION (Canvas-to-PPTX matching PDF) =====
   const btnDownloadPpt = document.getElementById('btnDownloadPpt');
   if (btnDownloadPpt) {
     btnDownloadPpt.addEventListener('click', async () => {
-      if (typeof PptxGenJS === 'undefined') {
-        alert('PPTX library is still loading. Please try again in a moment.');
+      if (typeof PptxGenJS === 'undefined' || !window.html2canvas) {
+        alert('PPTX/Canvas libraries are still loading. Please try again in a moment.');
         return;
       }
       const origHtml = btnDownloadPpt.innerHTML;
@@ -883,37 +883,36 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const pptx = new PptxGenJS();
         pptx.layout = 'LAYOUT_16x9';
-        pptx.title = 'MahaJal-AI Presentation';
+        pptx.title = 'MahaJal-AI Submission Deck';
         pptx.author = 'Team Failed Engineers (Group 6)';
 
-        document.querySelectorAll('.slide').forEach((slideEl, idx) => {
+        const allSlides = document.querySelectorAll('.slide');
+        for (let i = 0; i < allSlides.length; i++) {
+          const slideEl = allSlides[i];
+          const wasActive = slideEl.classList.contains('active');
+          slideEl.classList.add('active');
+          slideEl.style.opacity = '1';
+          slideEl.style.visibility = 'visible';
+
+          const target = slideEl.querySelector('.slide-inner') || slideEl;
+          const canvas = await html2canvas(target, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#FFFDF7'
+          });
+
+          if (!wasActive) {
+            slideEl.classList.remove('active');
+            slideEl.style.opacity = '';
+            slideEl.style.visibility = '';
+          }
+
           const s = pptx.addSlide();
           s.background = { color: 'FFFDF7' };
-          s.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.08, fill: { color: 'B91C1C' } });
+          s.addImage({ data: canvas.toDataURL('image/png'), x: 0, y: 0, w: 10, h: 5.625 });
+        }
 
-          const titleEl = slideEl.querySelector('h1, h2');
-          const titleText = titleEl ? titleEl.innerText.trim() : 'MahaJal-AI';
-          s.addText(titleText, {
-            x: 0.5, y: 0.3, w: 9, h: 0.7,
-            fontSize: idx === 0 ? 24 : 20, bold: true, color: '7F1D1D', fontFace: 'Arial'
-          });
-
-          const items = [];
-          slideEl.querySelectorAll('h3, p, li').forEach(el => {
-            const t = el.innerText.trim();
-            if (t && t !== titleText) items.push(t);
-          });
-          if (items.length > 0) {
-            s.addText(items.slice(0, 12).map(t => ({ text: '• ' + t + '\n', options: { fontSize: 12, color: '2B0909' } })), {
-              x: 0.5, y: 1.15, w: 9, h: 4.1, valign: 'top', fontFace: 'Arial'
-            });
-          }
-          s.addText('MahaJal-AI • Group 6 (Failed Engineers) | Slide ' + (idx + 1), {
-            x: 0.5, y: 5.3, w: 9, h: 0.25, fontSize: 9, color: '7F4444', align: 'right'
-          });
-        });
-
-        await pptx.writeFile({ fileName: 'MahaJal-AI_Presentation.pptx' });
+        await pptx.writeFile({ fileName: 'MahaJal-AI_Submission_Deck.pptx' });
       } catch (err) {
         console.error('PPT error:', err);
         alert('Error generating PPT: ' + err.message);
@@ -923,3 +922,4 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+});
