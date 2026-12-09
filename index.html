@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MahaJal: A Predictive Geospatial Framework for Smart Water Budgeting and Drought Mitigation</title>
+  <meta name="description"
+    content="MahaJal: A Predictive Geospatial Framework for Smart Water Budgeting and Drought Mitigation. Department of AI & DS, ISBM College of Engineering, Pune (SPPU)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .slide {
+      background-image: linear-gradient(rgba(255, 253, 247, 0.84), rgba(255, 253, 247, 0.88)), url('assets/bg-river-map.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 72px 36px;
+    }
+    .slide-inner {
+      width: 100%;
+      max-width: 1180px;
+      margin: auto;
+    }
+    .slide:nth-child(even) {
+      background-image: linear-gradient(rgba(255, 253, 247, 0.84), rgba(255, 253, 247, 0.88)), url('assets/bg-reservoir-flow.jpg');
+    }
+    .svg-box {
+      background: #FFFDF7;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-md);
+      width: 100%;
+    }
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .cards-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 12px;
+    }
+    .cards-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 12px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--blue-500);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(185, 28, 28, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+    }
+    .card h3 {
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #7F1D1D;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+    }
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .clean-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+    .clean-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: #B91C1C;
+      font-weight: 700;
+    }
+    .hero-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .hero-card-header {
+      background: var(--gradient-main);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hero-card-title {
+      color: #FFFDF7;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-left: 6px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.red { background: #FCA5A5; }
+    .dot.yellow { background: #FDE68A; }
+    .dot.green { background: #A7F3D0; }
+    .hero-card-body {
+      padding: 18px;
+    }
+    .mini-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mf-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFFDF7;
+      border: 1px solid var(--border);
+      border-left: 4px solid #B91C1C;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .mf-icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .mf-step strong {
+      display: block;
+      font-size: 0.92rem;
+      color: #7F1D1D;
+    }
+    .mf-step small {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .comp-table th {
+      background: var(--gradient-main);
+      color: #FFFDF7;
+      text-align: left;
+      padding: 12px 16px;
+      font-family: var(--font-heading);
+      font-weight: 700;
+    }
+    .comp-table td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+    .comp-table tr:last-child td {
+      border-bottom: none;
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 16px;
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+    .math-pill {
+      background: #FFFDF7;
+      border: 1px solid var(--border);
+      border-left: 3px solid #B91C1C;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.84rem;
+      color: #2B0909;
+      margin: 6px 0;
+    }
+    .ref-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .ref-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue-500);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+    .ref-item a {
+      color: var(--blue-500);
+      font-weight: 600;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Navigation -->
+  <nav class="nav-bar" id="navBar">
+    <div class="nav-left">
+      <div class="nav-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2C12 2 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-13-7-13z" fill="url(#lg1)" />
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="24" y2="24">
+              <stop stop-color="#B91C1C" />
+              <stop offset="1" stop-color="#7F1D1D" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="nav-title">MahaJal-AI • Group 6</span>
+    </div>
+    <div class="nav-center">
+      <div class="slide-indicators" id="slideIndicators"></div>
+    </div>
+    <div class="nav-right">
+      <span class="slide-counter" id="slideCounter">01 / 13</span>
+      <button class="btn-download-secondary" id="btnFullscreen" title="Start Fullscreen Slideshow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 3 21 3 21 9" />
+          <polyline points="9 21 3 21 3 15" />
+          <line x1="21" y1="3" x2="14" y2="10" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+        <span>Slideshow</span>
+      </button>
+      <button class="btn-download" id="btnDownloadPdf" title="Download as PDF document">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="12" y1="18" x2="12" y2="12" />
+          <polyline points="9 15 12 18 15 15" />
+        </svg>
+        <span>Download PDF</span>
+      </button>
+      <button class="btn-download-secondary" id="btnDownloadPpt" title="Download as editable PPTX">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>Download PPT</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Slide Controls -->
+  <button class="slide-btn slide-btn-prev" id="btnPrev" aria-label="Previous slide">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <polyline points="15 18 9 12 15 6" />
+    </svg>
+  </button>
+  <button class="slide-btn slide-btn-next" id="btnNext" aria-label="Next slide">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <polyline points="9 18 15 12 9 6" />
+    </svg>
+  </button>
+
+  <div class="progress-bar" id="progressBar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="slides-wrapper" id="slidesWrapper">
+
+    <!-- ==================== SLIDE 1 — COVER ==================== -->
+    <section class="slide" data-slide="1">
+      <div class="slide-inner">
+        <div class="cover-grid">
+          <div class="cover-left">
+            <div class="anim-up d1">
+              <span class="badge badge-blue">Dept. of AI &amp; DS • ISBM College of Engineering, Pune (SPPU)</span>
+            </div>
+            <h1 class="cover-title anim-up d2" style="font-size: 2.6rem; line-height: 1.15;">
+              <span class="text-gradient">MahaJal</span>: A Predictive Geospatial Framework for Smart Water Budgeting and Drought Mitigation
+            </h1>
+            <p class="cover-desc anim-up d3">
+              <strong>Team: Failed Engineers</strong> (Group ID: <strong>6</strong>) &nbsp;|&nbsp; <strong>Project Guide:</strong> Prof. Anil Walke
+            </p>
+            <div class="cover-team anim-up d4" style="display: block;">
+              <span class="team-label">Team Members</span>
+              <div class="team-grid">
+                <span>1. Yash Warulkar</span>
+                <span>2. Snehal Dhumal</span>
+                <span>3. Sahil Dhumal</span>
+                <span>4. Shubham Ghodke</span>
+              </div>
+            </div>
+            <div class="cover-stats anim-up d5">
+              <div class="cstat">
+                <span class="cstat-num" data-count="2">0</span>
+                <span class="cstat-label">Core Algorithms</span>
+              </div>
+              <div class="cstat">
+                <span class="cstat-num" data-count="6">0</span>
+                <span class="cstat-label">MJ-WRI Metrics</span>
+              </div>
+              <div class="cstat">
+                <span class="cstat-num" data-count="100">0</span><span class="cstat-pct">%</span>
+                <span class="cstat-label">Demand Coverage</span>
+              </div>
+            </div>
+          </div>
+          <div class="cover-right anim-up d4">
+            <div class="hero-card">
+              <div class="hero-card-header">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+                <span class="hero-card-title">Review 1 — System Snapshot</span>
+              </div>
+              <div class="hero-card-body">
+                <div class="mini-flow">
+                  <div class="mf-step">
+                    <span class="mf-icon">🌊</span>
+                    <div>
+                      <strong>1. Geospatial &amp; Telemetry Ingestion</strong>
+                      <small>NWDP, India-WRIS, MWRD Pravah &amp; HydroSHEDS</small>
+                    </div>
+                  </div>
+                  <div class="mf-step">
+                    <span class="mf-icon">📊</span>
+                    <div>
+                      <strong>2. PWRCP Algorithm (Model 1)</strong>
+                      <small>Daily water balance, shortage day &amp; 6-metric MJ-WRI</small>
+                    </div>
+                  </div>
+                  <div class="mf-step">
+                    <span class="mf-icon">⚡</span>
+                    <div>
+                      <strong>3. AWDRO Algorithm (Model 2)</strong>
+                      <small>SciPy HiGHS Horizon-Aware LP + Replay Verifier</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2 — PROBLEM STATEMENT ==================== -->
+    <section class="slide" data-slide="2">
+      <div class="slide-inner">
+        <div class="slide-header anim-up d1">
+          <span class="badge badge-blue">01 — Problem Statement</span>
+          <h2>Why Maharashtra Needs <span class="text-gradient">Smart Water Budgeting</span></h2>
+          <p>Water resource management in Maharashtra faces fluctuating monsoons, varying regional demands, and fragmented planning.</p>
+        </div>
+        <div class="cards-grid-3 anim-up d2">
+          <div class="card">
+            <div class="card-icon">🚨</div>
+            <h3>Myopic Single-Day Releases</h3>
+            <p>Existing operations optimize one day at a time without look-ahead, causing preventable downstream shortages (80% coverage) during dry spells.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">📉</div>
+            <h3>Static Monitoring (PRAVAH)</h3>
+            <p>While systems like PRAVAH provide dam storage snapshots, they lack predictive shortage forecasting and automated multi-reservoir distribution.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">⚖️</div>
+            <h3>Unverified Mass Balance</h3>
+            <p>Manual allocation plans lack automated verification of minimum reserves, canal capacities, and transfer losses across connected river branches.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3 — PROPOSED SOLUTION & FEATURES ==================== -->
+    <section class="slide" data-slide="3">
+      <div class="slide-inner">
+        <div class="slide-header anim-up d1">
+          <span class="badge badge-blue">02 — Proposed Solution &amp; Main Features</span>
+          <h2>Five Focused Capabilities of <span class="text-gradient">MahaJal-AI</span></h2>
+        </div>
+        <div class="cards-grid-3 anim-up d2">
+          <div class="card">
+            <div class="card-icon">🔮</div>
+            <h3>1. Predict Water Availability</h3>
+            <p>Forecasts daily usable reservoir storage above minimum reserve across the planning horizon.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">⚠️</div>
+            <h3>2. Identify Water Shortages</h3>
+            <p>Pinpoints the exact <em>First Shortage Day</em> and unmet demand volume for every node.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🔀</div>
+            <h3>3. Plan Water Distribution</h3>
+            <p>Computes optimal transfer schedules through verified river and canal routes.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">📏</div>
+            <h3>4. Check Water Readiness</h3>
+            <p>Generates the 6-component <strong>MJ-WRI (0–100)</strong> readiness score for each basin.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🧪</div>
+            <h3>5. Compare Scenarios</h3>
+            <p>Simulates normal, drought, and route-outage situations side-by-side for planners.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">📄</div>
+            <h3>6. Examiner-Ready Reports</h3>
+            <p>Exports downloadable JSON reports and CSV allocation schedules with full auditability.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4 — EXISTING VS PROPOSED ==================== -->
+    <section class="slide" data-slide="4">
+      <div class="slide-inner">
+        <div class="slide-header anim-up d1">
+          <span class="badge badge-blue">03 — Comparative Analysis</span>
+          <h2>Existing System (<span class="text-gradient">PRAVAH</span>) vs. <span class="text-gradient">MahaJal-AI</span></h2>
+        </div>
+        <table class="comp-table anim-up d2">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>PRAVAH / Pravah-AI (Existing)</th>
+              <th>MahaJal-AI (Proposed Review 1)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Water Information</strong></td>
+              <td>Shows dam storage &amp; water-related data</td>
+              <td>Shows dam storage + 6-component <strong>MJ-WRI</strong> readiness score</td>
+            </tr>
+            <tr>
+              <td><strong>Water Connections</strong></td>
+              <td>Provides GIS maps &amp; dam locations</td>
+              <td>Discovers &amp; analyses connected rivers, reservoirs &amp; transfer routes</td>
+            </tr>
+            <tr>
+              <td><strong>Water Distribution</strong></td>
+              <td>Provides static information and reports</td>
+              <td>Optimizes horizon-aware allocation plans via <strong>SciPy HiGHS LP</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Verification</strong></td>
+              <td>Manual planner review</td>
+              <td>Independent <strong>Water-Balance Replay Verifier</strong> (0 violations)</td>
+            </tr>
+            <tr>
+              <td><strong>Status</strong></td>
+              <td>Existing monitoring ecosystem</td>
+              <td>Working BE Final Year Project prototype (Algorithms live)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5 — DATA SOURCES & PREPROCESSING ==================== -->
+    <section class="slide" data-slide="5">
+      <div class="slide-inner">
+        <div class="slide-header anim-up d1">
+          <span class="badge badge-blue">04 — Data Sources &amp; Preprocessing</span>
+          <h2>Ingestion, Cleaning &amp; <span class="text-gradient">Network Discovery</span></h2>
+        </div>
+        <div class="svg-box anim-up d2">
+          <svg viewBox="0 0 920 280" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
+              </marker>
+            </defs>
+            <!-- Left Inputs -->
+            <rect x="15" y="15" width="210" height="44" rx="8" fill="#F7ECE1" stroke="#B91C1C" stroke-width="1.5"/>
+            <text x="120" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#2B0909">WRD / PRAVAH Reports</text>
+            <text x="120" y="50" text-anchor="middle" font-size="10" fill="#7F1D1D">Dated storage snapshots</text>
+
+            <rect x="15" y="68" width="210" height="44" rx="8" fill="#F7ECE1" stroke="#B91C1C" stroke-width="1.5"/>
+            <text x="120" y="87" text-anchor="middle" font-size="12" font-weight="700" fill="#2B0909">NWDP &amp; India-WRIS</text>
+            <text x="120" y="103" text-anchor="middle" font-size="10" fill="#7F1D1D">Totladoh &amp; Pench telemetry</text>
+
+            <rect x="15" y="121" width="210" height="44" rx="8" fill="#F7ECE1" stroke="#B91C1C" stroke-width="1.5"/>
+            <text x="120" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#2B0909">Rainfall &amp; Weather</text>
+            <text x="120" y="156" text-anchor="middle" font-size="10" fill="#7F1D1D">IMD / Surface Water daily</text>
+
+            <rect x="15" y="174" width="210" height="44" rx="8" fill="#F7ECE1" stroke="#B91C1C" stroke-width="1.5"/>
+            <text x="120" y="193" text-anchor="middle" font-size="12" font-weight="700" fill="#2B0909">HydroSHEDS GIS Layers</text>
+            <text x="120" y="209" text-anchor="middle" font-size="10" fill="#7F1D1D">HydroRIVERS &amp; HydroBASINS</text>
+
+            <rect x="15" y="227" width="210" height="40" rx="8" fill="#F7ECE1" stroke="#B91C1C" stroke-width="1.5"/>
+            <text x="120" y="251" text-anchor="middle" font-size="12" font-weight="700" fill="#2B0909">Demand Estimates</text>
+
+            <!-- Arrows to Preprocessing -->
+            <line x1="225" y1="140" x2="295" y2="140" stroke="#B91C1C" stroke-width="2.5" marker-end="url(#arr)"/>
+
+            <!-- Preprocessing Box -->
+            <rect x="300" y="55" width="250" height="170" rx="12" fill="#B91C1C"/>
+            <text x="425" y="85" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFDF7">Preprocessing Pipeline</text>
+            <text x="425" y="112" text-anchor="middle" font-size="11" fill="#F7ECE1">• Schema &amp; Missing-Data Audit</text>
+            <text x="425" y="134" text-anchor="middle" font-size="11" fill="#F7ECE1">• CSV / Excel → Clean JSON</text>
+            <text x="425" y="156" text-anchor="middle" font-size="11" fill="#F7ECE1">• River Branch Discovery</text>
+            <text x="425" y="178" text-anchor="middle" font-size="11" fill="#F7ECE1">• Route Capacity &amp; Efficiency</text>
+            <text x="425" y="200" text-anchor="middle" font-size="11" fill="#F7ECE1">• Examiner Impact Popups</text>
+
+            <line x1="550" y1="140" x2="620" y2="140" stroke="#B91C1C" stroke-width="2.5" marker-end="url(#arr)"/>
+
+            <!-- Output Box -->
+            <rect x="625" y="75" width="275" height="130" rx="12" fill="#2B0909"/>
+            <text x="762" y="105" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFDF7">Consistent Model Inputs</text>
+            <text x="762" y="132" text-anchor="middle" font-size="11" fill="#F7ECE1">✓ Cleaned Reservoir Tables</text>
+            <text x="762" y="154" text-anchor="middle" font-size="11" fill="#F7ECE1">✓ Discovered Network Graph</text>
+            <text x="762" y="176" text-anchor="middle" font-size="11" fill="#F7ECE1">✓ Ready for PWRCP &amp; AWDRO</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6 — SYSTEM ARCHITECTURE ==================== -->
+    <section class="slide" data-slide="6">
+      <div class="slide-inner">
+        <div class="slide-header anim-up d1">
+          <span class="badge badge-blue">05 — System Architecture</span>
+          <h2>End-to-End <span class="text-gradient">Data-to-Recommendation</span> Flow</h2>
+        </div>
+        <div class="svg-box anim-up d2">
+          <svg viewBox="0 0 920 260" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7F1D1D"/>
+              </marker>
+            </defs>
+            <rect x="15" y="70" width="150" height="110" rx="10" fill="#F7ECE1" stroke="#7F1D1D" stroke-width="2"/>
+            <text x="90" y="105" text-anchor="middle" font-size="12" font-weight="800" fill="#2B0909">1. Data Layer</text>
+            <text x="90" y="128" text-anchor="middle" font-size="10" fill="#5C2323">Upload JSON / CSV</text>
+            <text x="90" y="145" text-anchor="middle" font-size="10" fill="#5C2323">NWDP &amp; WRD</text>
+
+            <line x1="165" y1="125" x2="195" y2="125" stroke="#7F1D1D" stroke-width="2" marker-end="url(#arr2)"/>
+
+            <rect x="200" y="70" width="150" height="110" rx="10" fill="#F7ECE1" stroke="#7F1D1D" stroke-width="2"/>
+            <text x="275" y="105" text-anchor="middle" font-size="12" font-weight="800" fill="#2B0909">2. Preprocessing</text>
+            <text x="275" y="128" text-anchor="middle" font-size="10" fill="#5C2323">Quality Checks</text>
+            <text x="275" y="145" text-anchor="middle" font-size="10" fill="#5C2323">Branch Discovery</text>
+
+            <line x1="350" y1="125" x2="380" y2="125" stroke="#7F1D1D" stroke-width="2" marker-end="url(#arr2)"/>
+
+            <rect x="385" y="45" width="170" height="160" rx="10" fill="#B91C1C"/>
+            <text x="470" y="78" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFDF7">3. Core Engines</text>
+            <rect x="400" y="92" width="140" height="44" rx="6" fill="#7F1D1D"/>
+            <text x="470" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFDF7">PWRCP (Model 1)</text>
+            <text x="470" y="127" text-anchor="middle" font-size="9" fill="#F7ECE1">Readiness &amp; Shortage</text>
+            <rect x="400" y="146" width="140" height="44" rx="6" fill="#7F1D1D"/>
+            <text x="470" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFDF7">AWDRO (Model 2)</text>
+            <text x="470" y="181" text-anchor="middle" font-size="9" fill="#F7ECE1">HiGHS LP + Verifier</text>
+
+            <line x1="555" y1="125" x2="585" y2="125" stroke="#7F1D1D" stroke-width="2" marker-end="url(#arr2)"/>
+
+            <rect x="590" y="70" width="150" height="110" rx="10" fill="#F7ECE1" stroke="#7F1D1D" stroke-width="2"/>
+            <text x="665" y="105" text-anchor="middle" font-size="12" font-weight="800" fill="#2B0909">4. Streamlit UI</text>
+            <text x="665" y="128" text-anchor="middle" font-size="10" fill="#5C2323">5-Page Cream &amp; Red</text>
+            <text x="665" y="145" text-anchor="middle" font-size="10" fill="#5C2323">Charts &amp; Heatmaps</text>
+
+            <line x1="740" y1="125" x2="770" y2="125" stroke="#7F1D1D" stroke-width="2" marker-end="url(#arr2)"/>
+
+            <rect x="775" y="70" width="130" height="110" rx="10" fill="#2B0909"/>
+            <text x="840" y="105" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFDF7">5. Planner</text>
+            <text x="840" y="128" text-anchor="middle" font-size="10" fill="#F7ECE1">JSON Reports</text>
+            <text x="840" y="145" text-anchor="middle" font-size="10" fill="#F7ECE1">CSV Schedules</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7 — PWRCP WORKFLOW & MATH ==================== -->
+    <section class="slide" data-slide="7">
+      <div class="slide-inner">
+        <div class="slide-header anim-up d1">
+          <span class="badge badge-blue">06 — Algorithm 1: PWRCP</span>
+          <h2>Predictive Water Readiness &amp; <span class="text-gradient">Crisis Prevention</span></h2>
+        </div>
+        <div class="svg-box anim-up d2" style="margin-bottom: 14px;">
+          <svg viewBox="0 0 920 155" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
+              </marker>
+            </defs>
+            <rect x="10" y="20" width="160" height="115" rx="8" fill="#2B0909"/>
+            <text x="90" y="46" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFDF7">INPUTS</text>
+            <text x="90" y="70" text-anchor="middle" font-size="10" fill="#F7ECE1">• Storage &amp; Capacity</text>
+            <text x="90" y="88" text-anchor="middle" font-size="10" fill="#F7ECE1">• Min Reserve (R)</text>
+            <text x="90" y="106" text-anchor="middle" font-size="10" fill="#F7ECE1">• Daily Demand &amp; Inflow</text>
+
+            <line x1="170" y1="77" x2="195" y2="77" stroke="#B91C1C" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <rect x="200" y="20" width="170" height="115" rx="8" fill="#F7ECE1" stroke="#B91C1C" stroke-width="2"/>
+            <text x="285" y="46" text-anchor="middle" font-size="12" font-weight="800" fill="#7F1D1D">STEP 1: WATER BALANCE</text>
+            <text x="285" y="72" text-anchor="middle" font-size="10" fill="#2B0909">Daily Mass Conservation</text>
+            <text x="285" y="95" text-anchor="middle" font-size="10" font-weight="700" fill="#B91C1C">S[t+1] = S[t]+I[t]-y[t]</text>
+
+            <line x1="370" y1="77" x2="395" y2="77" stroke="#B91C1C" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <rect x="400" y="20" width="155" height="115" rx="8" fill="#F7ECE1" stroke="#B91C1C" stroke-width="2"/>
+            <text x="477" y="46" text-anchor="middle" font-size="12" font-weight="800" fill="#7F1D1D">STEP 2: SHORTAGE</text>
+            <text x="477" y="72" text-anchor="middle" font-size="10" fill="#2B0909">• First Shortage Day</text>
+            <text x="477" y="92" text-anchor="middle" font-size="10" fill="#2B0909">• Unmet Demand Vol.</text>
+
+            <line x1="555" y1="77" x2="580" y2="77" stroke="#B91C1C" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <rect x="585" y="20" width="175" height="115" rx="8" fill="#F7ECE1" stroke="#B91C1C" stroke-width="2"/>
+            <text x="672" y="46" text-anchor="middle" font-size="12" font-weight="800" fill="#7F1D1D">STEP 3: MJ-WRI (0-100)</text>
+            <text x="672" y="68" text-anchor="middle" font-size="9.5" fill="#2B0909">Demand (30%) • Storage (20%)</text>
+            <text x="672" y="86" text-anchor="middle" font-size="9.5" fill="#2B0909">Inflow (15%) • Alt Access (15%)</text>
+            <text x="672" y="104" text-anchor="middle" font-size="9.5" fill="#2B0909">Reserve (10%) • Efficiency (10%)</text>
+
+            <line x1="760" y1="77" x2="785" y2="77" stroke="#B91C1C" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <rect x="790" y="20" width="120" height="115" rx="8" fill="#B91C1C"/>
+            <text x="850" y="46" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFDF7">OUTPUT</text>
+            <text x="850" y="72" text-anchor="middle" font-size="10" fill="#F7ECE1">Risk Level</text>
+            <text x="850" y="92" text-anchor="middle" font-size="10" fill="#F7ECE1">Early Warning</text>
+            <text x="850" y="110" text-anchor="middle" font-size="10" fill="#F7ECE1">to AWDRO</text>
+          </svg>
+        </div>
+        <div class="cards-grid-2 anim-up d3">
+          <div class="math-pill"><strong>Available Water:</strong> Available_t = max(0, S_t + I_t - R)</div>
+          <div class="math-pill"><strong>Local Delivery:</strong> y_t = min(D_t, Available_t) &amp; S_{t+1} = min(C, S_t + I_t - y_t)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8 — AWDRO WORKFLOW & MATH ==================== -->
+    <section class="slide" data-slide="8">
+      <div class="slide-inner">
+        <div class="slide-header anim-up d1">
+          <span class="badge badge-blue">07 — Algorithm 2: AWDRO</span>
+          <h2>Adaptive Water Distribution &amp; <span class="text-gradient">Reservoir Optimization</span></h2>
+        </div>
+        <div class="svg-box anim-up d2" style="margin-bottom: 14px;">
+          <svg viewBox="0 0 920 165" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
+              </marker>
+            </defs>
+            <rect x="15" y="20" width="190" height="125" rx="8" fill="#2B0909"/>
+            <text x="110" y="48" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFDF7">INPUTS</text>
+            <text x="110" y="72" text-anchor="middle" font-size="10" fill="#F7ECE1">• River / Canal Network</text>
+            <text x="110" y="92" text-anchor="middle" font-size="10" fill="#F7ECE1">• PWRCP Demand &amp; Inflow</text>
+            <text x="110" y="112" text-anchor="middle" font-size="10" fill="#F7ECE1">• Route Capacities &amp; η_e</text>
+
+            <line x1="205" y1="82" x2="245" y2="82" stroke="#B91C1C" stroke-width="2.5" marker-end="url(#arr4)"/>
+
+            <rect x="250" y="20" width="215" height="125" rx="8" fill="#B91C1C"/>
+            <text x="357" y="48" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFDF7">STEP 1: SciPy HiGHS LP</text>
+            <text x="357" y="72" text-anchor="middle" font-size="10" fill="#F7ECE1">Horizon-Aware Optimization</text>
+            <text x="357" y="92" text-anchor="middle" font-size="10" fill="#F7ECE1">Solves all days t = 1...H</text>
+            <text x="357" y="112" text-anchor="middle" font-size="10" fill="#F7ECE1">Enforces R_n ≤ S_{n,t} ≤ C_n</text>
+
+            <line x1="465" y1="82" x2="505" y2="82" stroke="#B91C1C" stroke-width="2.5" marker-end="url(#arr4)"/>
+
+            <rect x="510" y="20" width="195" height="125" rx="8" fill="#2B0909"/>
+            <text x="607" y="48" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFDF7">STEP 2: REPLAY VERIFIER</text>
+            <text x="607" y="74" text-anchor="middle" font-size="10" fill="#F7ECE1">verify_water_balance()</text>
+            <rect x="537" y="92" width="140" height="28" rx="6" fill="#B91C1C"/>
+            <text x="607" y="110" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFDF7">Checks: 0 Violations</text>
+
+            <line x1="705" y1="82" x2="745" y2="82" stroke="#B91C1C" stroke-width="2.5" marker-end="url(#arr4)"/>
+
+            <rect x="750" y="20" width="155" height="125" rx="8" fill="#F7ECE1" stroke="#B91C1C" stroke-width="2"/>
+            <text x="827" y="48" text-anchor="middle" font-size="12" font-weight="800" fill="#7F1D1D">OUTPUTS</text>
+            <text x="827" y="72" text-anchor="middle" font-size="10" fill="#2B0909">• Optimal Release Plan</text>
+            <text x="827" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#B91C1C">• 80% → 100% Coverage</text>
+            <text x="827" y="112" text-anchor="middle" font-size="10" fill="#2B0909">• Storage Trajectories</text>
+          </svg>
+        </div>
+        <div class="cards-grid-2 anim-up d3">
+          <div class="math-pill"><strong>Mass Balance:</strong> S_{n,t} + y_{n,t} + z_{n,t} + Σ x_{out} - Σ η_e x_{in} - S_{n,t-1} = I_{n,t}</div>
+          <div class="math-pill"><strong>Myopic vs AWDRO:</strong> solve_myopic() (1-day) vs. Horizon-Aware LP (0 violations)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9 — TECHNOLOGIES & PROTOTYPE ==================== -->
+    <section class="slide" data-slide="9">
+      <div class="slide-inner">
+        <div class="slide-header anim-up d1">
+          <span class="badge badge-blue">08 — Technologies Used &amp; Prototype</span>
+          <h2>Tech Stack &amp; <span class="text-gradient">Automated Verification</span></h2>
+        </div>
+        <div class="cards-grid-3 anim-up d2">
+          <div class="card">
+            <h3>🐍 Data &amp; Modelling</h3>
+            <p>Python, pandas, NumPy — deterministic water-balance &amp; telemetry preprocessing.</p>
+          </div>
+          <div class="card">
+            <h3>⚙️ Optimisation</h3>
+            <p>SciPy HiGHS Linear Programming solver for horizon-aware multi-node dispatch.</p>
+          </div>
+          <div class="card">
+            <h3>🗺️ Geospatial</h3>
+            <p>HydroSHEDS (HydroRIVERS &amp; HydroBASINS) &amp; river branch discovery.</p>
+          </div>
+          <div class="card">
+            <h3>🖥️ Application UI</h3>
+            <p>5-page Streamlit web app (`app.py`) in Cream &amp; Red theme with examiner popups.</p>
+          </div>
+          <div class="card">
+            <h3>📊 Visualisation</h3>
+            <p>Matplotlib &amp; Seaborn capacity charts, storage trajectories, and heatmaps.</p>
+          </div>
+          <div class="card">
+            <h3>✅ Testing &amp; CLI</h3>
+            <p>Standalone `run.py` CLI runner and automated `pytest` verification suite.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10 — CURRENT STATUS & FUTURE SCOPE ==================== -->
+    <section class="slide" data-slide="10">
+      <div class="slide-inner">
+        <div class="slide-header anim-up d1">
+          <span class="badge badge-blue">09 — Current Status &amp; Future Scope</span>
+          <h2>Working <span class="text-gradient">Algorithms</span> → Future <span class="text-gradient">ML Models</span></h2>
+        </div>
+        <div class="cards-grid-2 anim-up d2">
+          <div class="card">
+            <h3>✅ Current Project (Review 1)</h3>
+            <ul class="clean-list">
+              <li><strong>Algorithms Working:</strong> Both PWRCP and AWDRO algorithm designs are fully implemented and verified.</li>
+              <li><strong>ML Models Not Yet Used:</strong> No trained Machine Learning models are deployed in the current prototype.</li>
+              <li><strong>Proven Impact:</strong> Improves demand coverage from 80% (Myopic) to 100% (AWDRO) with 0 violations.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🚀 Future Scope (2 Main ML Models)</h3>
+            <ul class="clean-list">
+              <li><strong>Algorithms → ML Models:</strong> Use current PWRCP &amp; AWDRO algorithms to generate training data for 2 ML models.</li>
+              <li><strong>ML Model 1 (Predictive):</strong> LSTM / XGBoost for reservoir inflow &amp; regional demand forecasting.</li>
+              <li><strong>ML Model 2 (Prescriptive):</strong> RL / ML-surrogate optimizer for real-time multi-basin dispatch.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11 — REFERENCES ==================== -->
+    <section class="slide" data-slide="11">
+      <div class="slide-inner">
+        <div class="slide-header anim-up d1">
+          <span class="badge badge-blue">10 — References &amp; Publications</span>
+          <h2>Published Paper &amp; <span class="text-gradient">Official Data Sources</span></h2>
+        </div>
+        <div class="ref-list anim-up d2">
+          <div class="ref-item">
+            <strong>Team's Published Paper:</strong> Warulkar Y., Dhumal S., Dhumal S., Ghodke S., &amp; Walke A. (2026). <em>MahaJal-AI: An Integrated Predictive–Prescriptive Framework for Intelligent Water Distribution and Reservoir Management Using Dynamic Hydrological Networks.</em> IJRPR, 7(12), 1893–1900.
+          </div>
+          <div class="ref-item">
+            <strong>Maharashtra WRD Storage Report (17 Oct 2026):</strong> <a href="https://mwrdpravah.in/damsafety/control/pdfLatestReportEng" target="_blank">https://mwrdpravah.in/damsafety/control/pdfLatestReportEng</a>
+          </div>
+          <div class="ref-item">
+            <strong>National Water Data Portal (NWDP) &amp; India-WRIS:</strong> <a href="https://nwdp.nwic.gov.in/" target="_blank">https://nwdp.nwic.gov.in/</a> &amp; <a href="https://indiawris.gov.in/" target="_blank">https://indiawris.gov.in/</a>
+          </div>
+          <div class="ref-item">
+            <strong>HydroSHEDS (HydroRIVERS &amp; HydroBASINS):</strong> <a href="https://www.hydrosheds.org/products/hydrorivers" target="_blank">https://www.hydrosheds.org/products/hydrorivers</a>
+          </div>
+          <div class="ref-item">
+            <strong>CWPRS &amp; MWRRA:</strong> <a href="https://cwprs.gov.in/" target="_blank">https://cwprs.gov.in/</a> &amp; <a href="https://mwrra.maharashtra.gov.in/" target="_blank">https://mwrra.maharashtra.gov.in/</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12 — CONCLUSION ==================== -->
+    <section class="slide" data-slide="12">
+      <div class="slide-inner">
+        <div class="slide-header anim-up d1">
+          <span class="badge badge-blue">11 — Conclusion</span>
+          <h2>Key Takeaways &amp; <span class="text-gradient">Impact Summary</span></h2>
+        </div>
+        <div class="cards-grid-3 anim-up d2">
+          <div class="card">
+            <div class="card-icon">🎯</div>
+            <h3>Deterministic Foundation</h3>
+            <p>Both <strong>PWRCP</strong> and <strong>AWDRO</strong> algorithms are implemented, verified, and ready—improving demand coverage from <strong>80% → 100%</strong> with <strong>0 violations</strong>.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🗺️</div>
+            <h3>Geospatial &amp; Auditable</h3>
+            <p>Unifies NWDP, India-WRIS, MWRD Pravah, and HydroSHEDS data into a transparent Cream &amp; Red Streamlit decision-support prototype.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🤖</div>
+            <h3>ML-Ready Roadmap</h3>
+            <p>Establishes the exact mathematical &amp; algorithmic baseline needed to train our <strong>2 future ML models</strong> (Predictive + Prescriptive) in Review 2.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 13 — THANK YOU ==================== -->
+    <section class="slide" data-slide="13">
+      <div class="slide-inner" style="text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <div class="anim-up d1">
+          <span class="badge badge-blue">Dept. of AI &amp; DS • ISBM College of Engineering, Pune (SPPU)</span>
+        </div>
+        <h1 class="cover-title anim-up d2" style="font-size: 3.4rem; margin: 14px 0;">
+          <span class="text-gradient">Thank You!</span>
+        </h1>
+        <p class="cover-subtitle anim-up d3" style="max-width: 720px; margin-bottom: 24px;">
+          MahaJal: A Predictive Geospatial Framework for Smart Water Budgeting and Drought Mitigation
+        </p>
+        <div class="card anim-up d4" style="max-width: 680px; width: 100%; text-align: left;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <strong style="color: #7F1D1D;">Team: Failed Engineers (Group ID: 6)</strong>
+              <p style="margin-top: 4px;">Yash Warulkar • Snehal Dhumal • Sahil Dhumal • Shubham Ghodke</p>
+            </div>
+            <div>
+              <strong style="color: #7F1D1D;">Project Guide</strong>
+              <p style="margin-top: 4px;">Prof. Anil Walke</p>
+            </div>
+          </div>
+        </div>
+        <p class="anim-up d5" style="margin-top: 20px; font-weight: 600; color: #7F1D1D;">
+          Questions &amp; Live Prototype Demonstration
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
