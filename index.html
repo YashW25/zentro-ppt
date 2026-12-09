@@ -39,6 +39,60 @@
     :fullscreen .slide-inner {
       max-width: 1360px;
     }
+    @media (max-width: 768px) {
+      body:not(.mobile-slideshow-active) .slides-wrapper,
+      body:not(.mobile-slideshow-active) .slide-btn,
+      body:not(.mobile-slideshow-active) .progress-bar,
+      body:not(.mobile-slideshow-active) .nav-left,
+      body:not(.mobile-slideshow-active) .nav-center,
+      body:not(.mobile-slideshow-active) .slide-counter {
+        display: none !important;
+      }
+      body:not(.mobile-slideshow-active) .nav-bar {
+        position: fixed;
+        inset: 0;
+        height: 100vh;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: var(--bg-body);
+        border: none;
+        padding: 24px;
+      }
+      body:not(.mobile-slideshow-active) .nav-right {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+        max-width: 280px;
+      }
+      body:not(.mobile-slideshow-active) .nav-right button {
+        width: 100%;
+        justify-content: center;
+        padding: 14px 20px;
+        font-size: 1rem;
+      }
+      body.mobile-slideshow-active .nav-bar,
+      body.mobile-slideshow-active .progress-bar {
+        display: none !important;
+      }
+      body.mobile-slideshow-active .slide {
+        padding: 16px 40px;
+      }
+      @media (orientation: portrait) {
+        body.mobile-slideshow-active .slides-wrapper {
+          transform: rotate(90deg);
+          transform-origin: center center;
+          width: 100vh;
+          height: 100vw;
+          position: fixed;
+          top: 50%;
+          left: 50%;
+          margin-top: -50vw;
+          margin-left: -50vh;
+        }
+      }
+    }
     .slide:nth-child(even) {
       background-image: linear-gradient(rgba(255, 253, 247, 0.84), rgba(255, 253, 247, 0.88)), url('assets/bg-reservoir-flow.jpg');
     }

@@ -16,10 +16,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnFullscreen) {
     btnFullscreen.addEventListener('click', () => {
+      document.body.classList.add('mobile-slideshow-active');
       if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
+        document.documentElement.requestFullscreen().then(() => {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        }).catch(() => {});
       } else {
         document.exitFullscreen().catch(() => {});
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        document.body.classList.remove('mobile-slideshow-active');
       }
     });
   }
